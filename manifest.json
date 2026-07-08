@@ -1,0 +1,18 @@
+{
+  "name": "Biblia y Rosario: Aprendo a Leer",
+  "short_name": "Biblia y Rosario",
+  "description": "Aprende a leer el Evangelio y el Rosario con base en la neurociencia.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFFBF0",
+  "theme_color": "#4F46E5",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icono.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

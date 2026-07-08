@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Biblia y Rosario: Aprendo a Leer</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome para Íconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        comfortaa: ['Comfortaa', 'display'],
+                        sans: ['DM Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        warmbg: '#FFFBF0',
+                        celeste: '#E0F2FE',
+                        coral: '#FF823A',
+                        santoAzul: '#1E3A8A',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F3F4F6;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Estilo simulador de pantalla móvil o tablet dentro de PC, responsivo */
+        .app-container {
+            max-width: 480px;
+            min-height: 100vh;
+            background-color: #FFFBF0;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        }
+        /* Animación para Golpe de Vista */
+        @keyframes flash {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+        }
+        .flash-card {
+            animation: flash 1.2s infinite;
+        }
+    </style>
+</head>
+<body class="flex justify-center items-start md:items-center min-h-screen">
+
+    <div class="app-container w-full flex flex-col justify-between relative overflow-hidden font-sans">
+        
+        <!-- ================= HEADER / PALABRA PROTEGIDA (Actividad 2) ================= -->
+        <header class="bg-indigo-600 text-white p-4 shadow-md z-10 sticky top-0">
+            <div class="flex justify-between items-center mb-1">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-book-bible text-xl text-yellow-300"></i>
+                    <h1 class="font-comfortaa font-bold text-lg tracking-tight">Aprendo a Leer</h1>
+                </div>
+                <!-- Contador de Estrellas -->
+                <div class="bg-indigo-700 px-3 py-1 rounded-full flex items-center gap-1">
+                    <i class="fa-solid fa-star text-yellow-400"></i>
+                    <span id="star-count" class="font-bold text-sm">0</span>
+                </div>
+            </div>
+            <!-- Palabra Protegida del Día (Fija una Palabra - Act. 2) -->
+            <div class="bg-yellow-400 text-indigo-900 rounded-lg p-2 mt-2 flex justify-between items-center shadow-inner">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-heart text-red-500 animate-pulse"></i>
+                    <span class="text-xs font-bold uppercase tracking-wide">Palabra del Día:</span>
+                </div>
+                <span id="word-of-the-day" class="font-comfortaa font-bold text-base tracking-widest uppercase">DIOS</span>
+                <button onclick="speakWord(document.getElementById('word-of-the-day').innerText)" class="text-indigo-900 hover:text-indigo-700">
+                    <i class="fa-solid fa-volume-high text-sm"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- ================= PANTALLA PRINCIPAL ================= -->
+        <main id="screen-home" class="flex-grow p-4 space-y-6">
+            
+            <!-- Banner de Bienvenida y Teología Familiar -->
+            <div class="bg-white rounded-2xl p-4 border border-indigo-100 shadow-sm flex flex-col items-center text-center relative overflow-hidden">
+                <img src="7055100947075637876.jpeg" alt="Libro sonriente con sílabas" class="w-24 h-24 object-cover rounded-full mb-3 border-2 border-indigo-200">
+                <h2 class="font-comfortaa font-bold text-indigo-950 text-lg">¡Dios te ama muchísimo!</h2>
+                <p class="text-xs text-gray-600 mt-1 max-w-xs">
+                    El Padre, Jesús y el Espíritu Santo nos regalan su Misericordia. La Virgen María y San José nos cuidan con mucho amor.
+                </p>
+                <div id="formula-container" class="mt-2 bg-indigo-50 px-2 py-1 rounded text-[10px] text-indigo-800 font-mono">
+                    <math display="inline">
+                        <mi>Fe</mi><mo>=</mo><mi>Fijación</mi><mo>×</mo><mi>Amor</mi>
+                    </math>
+                </div>
+            </div>
+
+            <!-- Tabs de Navegación de Lectura -->
+            <div class="flex bg-indigo-100 rounded-xl p-1">
+                <button id="tab-antiguo" onclick="switchTab('antiguo')" class="flex-1 text-center py-2 text-xs font-bold font-comfortaa rounded-lg bg-white text-indigo-950 shadow-sm transition-all">
+                    📖 Antiguo T.
+                </button>
+                <button id="tab-rosario" onclick="switchTab('rosario')" class="flex-1 text-center py-2 text-xs font-bold font-comfortaa rounded-lg text-indigo-700 transition-all">
+                    📿 Santo Rosario
+                </button>
+            </div>
+
+            <!-- Listado de Lecturas (Antiguo Testamento por defecto) -->
+            <div id="lecturas-container" class="space-y-3">
+                <!-- Se inyecta dinámicamente con JS -->
+            </div>
+        </main>
+
+        <!-- ================= DETALLE DE LECTURA / MISTERIO ================= -->
+        <main id="screen-detail" class="hidden flex-grow p-4 space-y-4">
+            <!-- Botón de regreso -->
+            <button onclick="goHome()" class="text-indigo-600 font-bold font-comfortaa text-sm flex items-center gap-1 mb-2">
+                <i class="fa-solid fa-arrow-left"></i> Volver al Inicio
+            </button>
+
+            <!-- Título del pasaje -->
+            <div class="border-l-4 border-orange-500 pl-3">
+                <span id="detail-category" class="text-[10px] uppercase font-bold text-orange-600 tracking-wider">Misterio del Rosario</span>
+                <h2 id="detail-title" class="font-comfortaa font-bold text-xl text-indigo-950">La Anunciación</h2>
+            </div>
+
+            <!-- Texto simplificado de lectura -->
+            <div class="bg-white rounded-2xl p-5 border border-indigo-100 shadow-sm space-y-4">
+                <p id="detail-text" class="text-base text-gray-700 leading-relaxed font-medium">
+                    El Ángel Gabriel visitó a la Virgen María. Ella dijo SÍ a Dios con todo su corazón por obra del Espíritu Santo.
+                </p>
+                <div class="flex justify-end">
+                    <button onclick="readStoryAloud()" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-900 rounded-full px-4 py-2 text-xs font-bold flex items-center gap-2 transition">
+                        <i class="fa-solid fa-volume-high"></i> Escuchar Historia
+                    </button>
+                </div>
+            </div>
+
+            <!-- Nota de importancia del Catecismo (Doctrina Católica) -->
+            <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-100 flex items-start gap-3">
+                <i class="fa-solid fa-circle-info text-emerald-600 text-lg mt-1"></i>
+                <div class="space-y-1">
+                    <h4 class="font-comfortaa font-bold text-xs text-emerald-950">¿Qué nos enseña el Catecismo?</h4>
+                    <p id="detail-catechism" class="text-xs text-emerald-800 leading-snug">
+                        Jesús se hace hombre en el vientre de la Virgen María por amor a nosotros (CCIC 95).
+                    </p>
+                </div>
+            </div>
+
+            <!-- PANEL DE ACTIVIDADES (Neurociencia de la Lectura) -->
+            <div class="space-y-3">
+                <h3 class="font-comfortaa font-bold text-sm text-indigo-950">🎯 Juegos de Lectura y Oración:</h3>
+                
+                <div class="grid grid-cols-1 gap-2">
+                    <!-- Actividad 1 -->
+                    <button onclick="startActividad1()" class="bg-white hover:bg-indigo-50 border border-indigo-100 rounded-xl p-3 flex items-center justify-between text-left transition shadow-sm">
+                        <div class="flex items-center gap-3">
+                            <span class="bg-red-100 text-red-600 w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">1</span>
+                            <div>
+                                <h4 class="font-bold text-xs text-indigo-950">Golpe de Vista</h4>
+                                <p class="text-[10px] text-gray-500">Lectura global instantánea de palabras.</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-gray-400 text-sm"></i>
+                    </button>
+
+                    <!-- Actividad 3 -->
+                    <button onclick="startActividad3()" class="bg-white hover:bg-indigo-50 border border-indigo-100 rounded-xl p-3 flex items-center justify-between text-left transition shadow-sm">
+                        <div class="flex items-center gap-3">
+                            <span class="bg-orange-100 text-orange-600 w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">3</span>
+                            <div>
+                                <h4 class="font-bold text-xs text-indigo-950">¡Juego del Stop!</h4>
+                                <p class="text-[10px] text-gray-500">Pulsa rápido cuando veas la palabra.</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-gray-400 text-sm"></i>
+                    </button>
+
+                    <!-- Actividad 4 -->
+                    <button onclick="startActividad4()" class="bg-white hover:bg-indigo-50 border border-indigo-100 rounded-xl p-3 flex items-center justify-between text-left transition shadow-sm">
+                        <div class="flex items-center gap-3">
+                            <span class="bg-yellow-100 text-yellow-600 w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">4</span>
+                            <div>
+                                <h4 class="font-bold text-xs text-indigo-950">Concéntrese Familiar</h4>
+                                <p class="text-[10px] text-gray-500">Encuentra las parejas de palabras sagradas.</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-gray-400 text-sm"></i>
+                    </button>
+
+                    <!-- Actividad 5 -->
+                    <button onclick="startActividad5()" class="bg-white hover:bg-indigo-50 border border-indigo-100 rounded-xl p-3 flex items-center justify-between text-left transition shadow-sm">
+                        <div class="flex items-center gap-3">
+                            <span class="bg-green-100 text-green-600 w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">5</span>
+                            <div>
+                                <h4 class="font-bold text-xs text-indigo-950">Las Escondidas de la Fe</h4>
+                                <p class="text-[10px] text-gray-500">Busca la palabra dentro de las nubes.</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-gray-400 text-sm"></i>
+                    </button>
+
+                    <!-- Oración Interactiva (Decenario) - Solo para el Rosario (Nuevo Testamento) -->
+                    <button id="btn-decenario" onclick="startDecenario()" class="hidden bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl p-3 flex items-center justify-between text-left transition shadow-sm">
+                        <div class="flex items-center gap-3">
+                            <span class="bg-indigo-200 text-indigo-700 w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm"><i class="fa-solid fa-circle-nodes"></i></span>
+                            <div>
+                                <h4 class="font-bold text-xs text-indigo-950">Ofrecer un Decenario (10 Avemarías)</h4>
+                                <p class="text-[10px] text-indigo-700 font-medium">Reza en familia y toca las cuentas de la app.</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-indigo-500 text-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- ================= PANTALLA JUEGO 1: GOLPE DE VISTA ================= -->
+        <main id="game-act1" class="hidden flex-grow p-6 flex flex-col justify-between items-center space-y-6">
+            <button onclick="goBackToDetail()" class="self-start text-indigo-600 font-bold font-comfortaa text-sm flex items-center gap-1">
+                <i class="fa-solid fa-arrow-left"></i> Salir del juego
+            </button>
+            
+            <div class="text-center">
+                <h3 class="font-comfortaa font-bold text-indigo-950 text-lg">Golpe de Vista</h3>
+                <p class="text-xs text-gray-500">Mira la palabra completa fijamente y escúchala</p>
+            </div>
+
+            <!-- Gran Tarjeta de la Palabra -->
+            <div class="bg-white rounded-3xl border-4 border-indigo-400 w-full aspect-video flex flex-col justify-center items-center shadow-lg p-4 flash-card relative">
+                <span id="act1-word" class="font-comfortaa font-bold text-indigo-900 text-4xl tracking-widest uppercase">DIOS</span>
+                <button onclick="speakWord(document.getElementById('act1-word').innerText)" class="absolute bottom-4 right-4 bg-indigo-100 text-indigo-800 p-3 rounded-full hover:bg-indigo-200">
+                    <i class="fa-solid fa-volume-high text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Controles -->
+            <div class="flex gap-4 w-full">
+                <button onclick="prevAct1Word()" class="flex-1 py-3 bg-gray-200 text-gray-800 font-bold rounded-xl text-xs font-comfortaa">Atrás</button>
+                <button onclick="nextAct1Word()" class="flex-1 py-3 bg-indigo-600 text-white font-bold rounded-xl text-xs font-comfortaa">Siguiente</button>
+            </div>
+        </main>
+
+        <!-- ================= PANTALLA JUEGO 3: STOP ================= -->
+        <main id="game-act3" class="hidden flex-grow p-6 flex flex-col justify-between items-center space-y-6">
+            <button onclick="goBackToDetail()" class="self-start text-indigo-600 font-bold font-comfortaa text-sm flex items-center gap-1">
+                <i class="fa-solid fa-arrow-left"></i> Salir del juego
+            </button>
+
+            <div class="text-center space-y-1">
+                <h3 class="font-comfortaa font-bold text-indigo-950 text-lg">¡Juego del Stop!</h3>
+                <p class="text-xs text-gray-500">Pulsa el gran botón de Stop solo cuando aparezca la palabra:</p>
+                <p id="act3-target" class="font-comfortaa font-bold text-emerald-600 text-lg uppercase tracking-wider">DIOS</p>
+            </div>
+
+            <!-- Área de Visualización Rápida de Palabras -->
+            <div class="bg-white rounded-3xl border-2 border-dashed border-indigo-300 w-full h-40 flex items-center justify-center shadow-inner">
+                <span id="act3-flash" class="font-comfortaa font-bold text-indigo-900 text-3xl tracking-widest uppercase">---</span>
+            </div>
+
+            <!-- Gran Botón STOP -->
+            <button id="act3-btn-stop" onclick="checkAct3Stop()" class="w-full py-6 bg-red-600 active:bg-red-700 text-white font-comfortaa font-bold text-2xl rounded-2xl shadow-lg transform transition active:scale-95">
+                🛑 ¡¡STOP!!
+            </button>
+
+            <!-- Botón de inicio alternativo -->
+            <button id="act3-btn-start" onclick="startAct3Loop()" class="py-3 px-6 bg-indigo-600 text-white font-bold rounded-xl text-xs">
+                Comenzar Desfile
+            </button>
+        </main>
+
+        <!-- ================= PANTALLA JUEGO 4: CONCENTRESE ================= -->
+        <main id="game-act4" class="hidden flex-grow p-4 flex flex-col justify-between items-center space-y-4">
+            <button onclick="goBackToDetail()" class="self-start text-indigo-600 font-bold font-comfortaa text-sm flex items-center gap-1">
+                <i class="fa-solid fa-arrow-left"></i> Salir del juego
+            </button>
+
+            <div class="text-center">
+                <h3 class="font-comfortaa font-bold text-indigo-950 text-base">Concéntrese Sagrado</h3>
+                <p class="text-[10px] text-gray-500">Encuentra los pares de palabras iguales</p>
+            </div>
+
+            <!-- Grid de Cartas -->
+            <div id="memory-grid" class="grid grid-cols-2 gap-3 w-full max-w-sm flex-grow items-center">
+                <!-- Tarjetas inyectadas por JS -->
+            </div>
+
+            <div class="text-center py-2">
+                <button onclick="resetMemoryGame()" class="text-indigo-600 font-bold text-xs font-comfortaa underline">
+                    Reiniciar juego
+                </button>
+            </div>
+        </main>
+
+        <!-- ================= PANTALLA JUEGO 5: LAS ESCONDIDAS ================= -->
+        <main id="game-act5" class="hidden flex-grow p-4 flex flex-col justify-between items-center space-y-4">
+            <button onclick="goBackToDetail()" class="self-start text-indigo-600 font-bold font-comfortaa text-sm flex items-center gap-1">
+                <i class="fa-solid fa-arrow-left"></i> Salir del juego
+            </button>
+
+            <div class="text-center">
+                <h3 class="font-comfortaa font-bold text-indigo-950 text-base">Las Escondidas de la Fe</h3>
+                <p class="text-[10px] text-gray-500">Busca en el cielo y presiona la palabra sagrada:</p>
+                <p id="act5-target" class="font-comfortaa font-bold text-indigo-900 uppercase text-sm tracking-widest mt-1 bg-yellow-300 px-3 py-1 rounded-full inline-block">JESÚS</p>
+            </div>
+
+            <!-- "Cielo" de nubes para buscar las palabras escondidas -->
+            <div id="clouds-container" class="bg-sky-100 border border-sky-200 rounded-3xl w-full flex-grow relative overflow-hidden min-h-[250px] shadow-inner">
+                <!-- Nubes interactivas inyectadas por JS -->
+            </div>
+
+            <p class="text-[10px] text-gray-400 text-center">Las nubes se mueven con palabras santas. ¡Encuentra la correcta!</p>
+        </main>
+
+        <!-- ================= PANTALLA DECENARIO (ROSARIO INTERACTIVO) ================= -->
+        <main id="screen-decenario" class="hidden flex-grow p-4 flex flex-col justify-between items-center space-y-4">
+            <button onclick="goBackToDetail()" class="self-start text-indigo-600 font-bold font-comfortaa text-sm flex items-center gap-1">
+                <i class="fa-solid fa-arrow-left"></i> Salir del Rosario
+            </button>
+
+            <div class="text-center">
+                <span class="text-[10px] text-indigo-600 uppercase font-bold tracking-wider">Compendio de Oración</span>
+                <h3 class="font-comfortaa font-bold text-indigo-950 text-base">Decenario del Misterio</h3>
+                <p class="text-[10px] text-gray-500">Toca cada cuenta al rezar el Avemaría en familia</p>
+            </div>
+
+            <!-- Visualizador Central de Oración -->
+            <div class="bg-white rounded-2xl p-4 border border-indigo-100 w-full text-center shadow-sm space-y-2">
+                <p id="prayer-instruction" class="text-xs text-gray-500 font-bold font-comfortaa">
+                    Presiona la Cuenta 1 para iniciar el rezo
+                </p>
+                <!-- Avemaría abreviado para fácil lectura -->
+                <p id="prayer-text" class="text-sm text-indigo-900 font-medium leading-relaxed italic">
+                    "Dios te salve, María, llena eres de gracia, el Señor es contigo..."
+                </p>
+            </div>
+
+            <!-- Rosario / Sarta de Cuentas (Circular) -->
+            <div class="relative w-64 h-64 flex justify-center items-center">
+                <!-- Cruz del Rosario en el centro -->
+                <button onclick="clickBead('cruz')" id="bead-cruz" class="bg-yellow-400 text-indigo-950 w-12 h-12 rounded-full flex justify-center items-center shadow-lg hover:scale-105 transform transition duration-200 z-10 border-2 border-indigo-900">
+                    <i class="fa-solid fa-cross text-lg"></i>
+                </button>
+                <!-- Cuentas del Decenario colocadas circularmente con CSS absoluto -->
+                <div id="beads-ring" class="absolute w-full h-full">
+                    <!-- Inyectadas dinámicamente con JS -->
+                </div>
+            </div>
+
+            <!-- Indicador del Rosario -->
+            <div class="flex items-center gap-2 bg-indigo-100 px-4 py-2 rounded-full">
+                <span class="text-xs font-bold text-indigo-950">Avemarías rezadas:</span>
+                <span id="avemarias-count" class="font-comfortaa font-bold text-sm bg-indigo-600 text-white w-6 h-6 rounded-full flex items-center justify-center">0</span>
+            </div>
+        </main>
+
+        <!-- ================= PIE DE PÁGINA COMÚN / PWA INSTALACIÓN ================= -->
+        <footer class="bg-gray-100 p-4 border-t border-gray-200 flex justify-between items-center text-xs text-gray-500 font-medium">
+            <span>SANTÍSIMA TRINIDAD</span>
+            <span class="font-comfortaa font-bold text-indigo-600">Amor y Misericordia</span>
+        </footer>
+
+    </div>
+
+    <!-- ==========================================================================
+       LÓGICA JAVASCRIPT: HISTORIAS, DOCTRINA, ACTIVIDADES Y JUEGOS
+       ========================================================================== -->
+    <script>
+        // --- BASE DE DATOS DE LECTURAS, DOCTRINA Y PALABRAS CLAVE ---
+        const LECTURAS = {
+            antiguo: [
+                {
+                    id: 'ant-1',
+                    titulo: 'La Creación del Mundo',
+                    texto: 'En el principio, Dios creó el cielo y la tierra. Dios hizo la hermosa luz, el sol, las plantas y los animales por puro Amor.',
+                    catecismo: 'Dios es nuestro Padre Creador y nos ama infinitamente (CCIC 32). El hombre fue creado para amar y servir a Dios (CCIC 66).',
+                    palabras: ['DIOS', 'LUZ', 'SOL', 'AMOR']
+                },
+                {
+                    id: 'ant-2',
+                    titulo: 'El Arca de Noé',
+                    texto: 'Noé construyó una gran arca para proteger la vida. Después de la lluvia, Dios mandó un arcoíris como señal de su Misericordia.',
+                    catecismo: 'Dios siempre ofrece su perdón y misericordia a la humanidad (CCIC 56). Él nos cuida del peligro.',
+                    palabras: ['ARCA', 'LLUVIA', 'VIDA', 'PERDÓN']
+                },
+                {
+                    id: 'ant-3',
+                    titulo: 'Moisés y el Éxodo',
+                    texto: 'Moisés guió al pueblo de Dios. Con fe, el mar se abrió y caminaron seguros. Dios los guía con amor y les da paz.',
+                    catecismo: 'Dios guía y salva a su pueblo de la opresión (CCIC 66). Con fe y obediencia todo es posible.',
+                    palabras: ['MAR', 'GUÍA', 'PAZ', 'FE']
+                }
+            ],
+            rosario: [
+                {
+                    id: 'ros-1',
+                    titulo: 'La Anunciación (1º Gozoso)',
+                    texto: 'El Ángel Gabriel visitó a la Virgen María. Ella dijo SÍ a Dios con todo su corazón por obra del Espíritu Santo.',
+                    catecismo: 'Jesús, el Hijo de Dios, se hace verdadero hombre en el vientre de la Virgen María para salvarnos (CCIC 95).',
+                    palabras: ['ÁNGEL', 'MARÍA', 'SÍ', 'ESPÍRITU']
+                },
+                {
+                    id: 'ros-2',
+                    titulo: 'El Nacimiento de Jesús (3º Gozoso)',
+                    texto: 'Jesús nació en un humilde pesebre de Belén. San José y la Virgen María lo cuidaron con inmenso amor familiar.',
+                    catecismo: 'La Sagrada Familia es el modelo perfecto de amor y cuidado de los niños. Jesús es verdadero Dios y hombre (CCIC 85).',
+                    palabras: ['JESÚS', 'NIÑO', 'JOSÉ', 'PESEBRE']
+                },
+                {
+                    id: 'ros-3',
+                    titulo: 'El Bautismo en el Jordán (1º Luminoso)',
+                    texto: 'Jesús se bautizó en el río Jordán. El Padre habló desde el cielo y el Espíritu Santo bajó como una hermosa paloma.',
+                    catecismo: 'El misterio central de nuestra fe es la Santísima Trinidad: Dios Padre, Jesús y el Espíritu Santo (CCIC 44).',
+                    palabras: ['AGUA', 'PADRE', 'VOZ', 'PALOMA']
+                },
+                {
+                    id: 'ros-4',
+                    titulo: 'La Crucifixión y Muerte (5º Doloroso)',
+                    texto: 'Jesús entregó su vida en la Cruz por nosotros. Su Amor y Misericordia no tienen límites para salvarnos del pecado.',
+                    catecismo: 'La Cruz es el sacrificio único de Jesús que manifiesta el infinito amor y misericordia de Dios por nosotros (CCIC 118).',
+                    palabras: ['CRUZ', 'MUNDO', 'VIDA', 'MISERICORDIA']
+                },
+                {
+                    id: 'ros-5',
+                    titulo: 'La Resurrección de Jesús (1º Glorioso)',
+                    texto: '¡Jesús vive! Venció a la muerte al tercer día. Su gloriosa resurrección nos llena de alegría y esperanza.',
+                    catecismo: 'La Resurrección es la verdad culminante de nuestra fe en Cristo y la prueba del poder de Dios (CCIC 126).',
+                    palabras: ['VIVE', 'SOL', 'GLORIA', 'FE']
+                }
+            ]
+        };
+
+        // --- ESTADO GENERAL DE LA APLICACIÓN ---
+        let currentTab = 'antiguo';
+        let stars = parseInt(localStorage.getItem('stars_leer') || '0');
+        let currentStory = null;
+        let act1Index = 0;
+        let stopInterval = null;
+        let act3Running = false;
+
+        // --- SISTEMA DE AUDIO (Web Speech API) ---
+        function speakWord(word) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Detiene audios previos
+                const utterance = new SpeechSynthesisUtterance(word);
+                utterance.lang = 'es-ES';
+                utterance.rate = 0.85; // Un poco más lento para niños
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function readStoryAloud() {
+            if (currentStory) {
+                speakWord(currentStory.texto + " " + currentStory.catecismo);
+            }
+        }
+
+        // --- RECOMPENSAS ---
+        function addStar() {
+            stars += 1;
+            localStorage.setItem('stars_leer', stars);
+            document.getElementById('star-count').innerText = stars;
+            // Efecto sutil de animación en el marcador de estrellas
+            const counter = document.getElementById('star-count').parentElement;
+            counter.classList.add('scale-110', 'bg-yellow-500');
+            setTimeout(() => counter.classList.remove('scale-110', 'bg-yellow-500'), 500);
+        }
+
+        // --- NAVEGACIÓN Y CONFIGURACIÓN INICIAL ---
+        function switchTab(tab) {
+            currentTab = tab;
+            const btnAntiguo = document.getElementById('tab-antiguo');
+            const btnRosario = document.getElementById('tab-rosario');
+
+            if (tab === 'antiguo') {
+                btnAntiguo.className = "flex-1 text-center py-2 text-xs font-bold font-comfortaa rounded-lg bg-white text-indigo-950 shadow-sm transition-all";
+                btnRosario.className = "flex-1 text-center py-2 text-xs font-bold font-comfortaa rounded-lg text-indigo-700 transition-all";
+            } else {
+                btnRosario.className = "flex-1 text-center py-2 text-xs font-bold font-comfortaa rounded-lg bg-white text-indigo-950 shadow-sm transition-all";
+                btnAntiguo.className = "flex-1 text-center py-2 text-xs font-bold font-comfortaa rounded-lg text-indigo-700 transition-all";
+            }
+            renderLecturas();
+        }
+
+        function renderLecturas() {
+            const container = document.getElementById('lecturas-container');
+            container.innerHTML = '';
+            const lista = LECTURAS[currentTab];
+
+            lista.forEach((lectura, index) => {
+                const card = document.createElement('button');
+                card.className = "w-full bg-white hover:bg-orange-50 border border-indigo-100 p-4 rounded-2xl flex items-center justify-between text-left transition duration-200 shadow-sm";
+                card.onclick = () => openLectura(lectura);
+
+                card.innerHTML = `
+                    <div class="space-y-1">
+                        <span class="text-[10px] uppercase font-bold text-indigo-500 tracking-wider">Lectura ${index + 1}</span>
+                        <h3 class="font-comfortaa font-bold text-indigo-950 text-sm">${lectura.titulo}</h3>
+                        <p class="text-xs text-gray-500 line-clamp-1">${lectura.texto}</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-indigo-300 text-sm"></i>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function openLectura(lectura) {
+            currentStory = lectura;
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-detail').classList.remove('hidden');
+
+            document.getElementById('detail-category').innerText = currentTab === 'antiguo' ? 'Antiguo Testamento' : 'Misterio del Rosario';
+            document.getElementById('detail-title').innerText = lectura.titulo;
+            document.getElementById('detail-text').innerText = lectura.texto;
+            document.getElementById('detail-catechism').innerText = lectura.catecismo;
+
+            // Mostrar botón del decenario solo si es del Rosario
+            const btnDecenario = document.getElementById('btn-decenario');
+            if (currentTab === 'rosario') {
+                btnDecenario.classList.remove('hidden');
+            } else {
+                btnDecenario.classList.add('hidden');
+            }
+
+            // Fijar palabra del día de este misterio (Actividad 2)
+            const randomWord = lectura.palabras[Math.floor(Math.random() * lectura.palabras.length)];
+            document.getElementById('word-of-the-day').innerText = randomWord;
+
+            window.scrollTo(0, 0);
+        }
+
+        function goHome() {
+            document.getElementById('screen-detail').classList.add('hidden');
+            document.getElementById('screen-home').classList.remove('hidden');
+            window.speechSynthesis.cancel();
+        }
+
+        function goBackToDetail() {
+            // Oculta todas las pantallas de juego
+            document.getElementById('game-act1').classList.add('hidden');
+            document.getElementById('game-act3').classList.add('hidden');
+            document.getElementById('game-act4').classList.add('hidden');
+            document.getElementById('game-act5').classList.add('hidden');
+            document.getElementById('screen-decenario').classList.add('hidden');
+            
+            // Detiene bucles del juego del stop
+            clearInterval(stopInterval);
+            act3Running = false;
+            window.speechSynthesis.cancel();
+
+            // Vuelve al detalle de lectura
+            document.getElementById('screen-detail').classList.remove('hidden');
+        }
+
+        // ================= ACTIVIDAD 1: GOLPE DE VISTA =================
+        function startActividad1() {
+            document.getElementById('screen-detail').classList.add('hidden');
+            document.getElementById('game-act1').classList.remove('hidden');
+            act1Index = 0;
+            updateAct1Word();
+        }
+
+        function updateAct1Word() {
+            const word = currentStory.palabras[act1Index];
+            document.getElementById('act1-word').innerText = word;
+            speakWord(word);
+        }
+
+        function prevAct1Word() {
+            if (act1Index > 0) {
+                act1Index--;
+                updateAct1Word();
+            }
+        }
+
+        function nextAct1Word() {
+            if (act1Index < currentStory.palabras.length - 1) {
+                act1Index++;
+                updateAct1Word();
+            } else {
+                // Al finalizar las palabras, gana estrella
+                addStar();
+                alert("¡Felicidades! Has visto y escuchado todas las palabras del pasaje.");
+                goBackToDetail();
+            }
+        }
+
+        // ================= ACTIVIDAD 3: JUEGO DEL STOP =================
+        let act3Words = [];
+        let act3TargetWord = '';
+
+        function startActividad3() {
+            document.getElementById('screen-detail').classList.add('hidden');
+            document.getElementById('game-act3').classList.remove('hidden');
+            
+            // Preparar las palabras y el blanco del Stop
+            act3Words = [...currentStory.palabras];
+            act3TargetWord = act3Words[Math.floor(Math.random() * act3Words.length)];
+            
+            document.getElementById('act3-target').innerText = act3TargetWord;
+            document.getElementById('act3-flash').innerText = "---";
+            
+            // Control de botones
+            document.getElementById('act3-btn-start').classList.remove('hidden');
+            document.getElementById('act3-btn-stop').classList.add('hidden');
+        }
+
+        function startAct3Loop() {
+            if (act3Running) return;
+            act3Running = true;
+
+            document.getElementById('act3-btn-start').classList.add('hidden');
+            document.getElementById('act3-btn-stop').classList.remove('hidden');
+
+            const allWordsPool = ["DIOS", "JESÚS", "MARÍA", "CRAZ", "LUZ", "ESPÍRITU", "JOSÉ", "FE", "AMOR", "VIDA", ...act3Words];
+
+            stopInterval = setInterval(() => {
+                // Selecciona palabra aleatoria
+                const randomWord = allWordsPool[Math.floor(Math.random() * allWordsPool.length)];
+                document.getElementById('act3-flash').innerText = randomWord;
+            }, 850); // Velocidad para estimulación de golpe de vista rápido
+        }
+
+        function checkAct3Stop() {
+            clearInterval(stopInterval);
+            act3Running = false;
+
+            const visibleWord = document.getElementById('act3-flash').innerText;
+            if (visibleWord === act3TargetWord) {
+                addStar();
+                speakWord("¡Excelente, acertaste!");
+                alert(`¡Felicidades! Lograste pulsar STOP en la palabra correcta: ${act3TargetWord}`);
+                goBackToDetail();
+            } else {
+                speakWord("Cerca, sigue intentando");
+                alert(`¡Casi! Pulsaste cuando estaba la palabra "${visibleWord}". Inténtalo de nuevo.`);
+                startActividad3(); // Reinicia el reto
+            }
+        }
+
+        // ================= ACTIVIDAD 4: CONCENTRESE (MEMORIA) =================
+        let flippedCards = [];
+        let matchedCount = 0;
+
+        function startActividad4() {
+            document.getElementById('screen-detail').classList.add('hidden');
+            document.getElementById('game-act4').classList.remove('hidden');
+            resetMemoryGame();
+        }
+
+        function resetMemoryGame() {
+            flippedCards = [];
+            matchedCount = 0;
+            const grid = document.getElementById('memory-grid');
+            grid.innerHTML = '';
+
+            // Duplicamos las palabras clave del pasaje para hacer parejas (total 8 cartas)
+            let baseWords = [...currentStory.palabras, ...currentStory.palabras];
+            // Mezclamos (shuffle) las cartas
+            baseWords.sort(() => Math.random() - 0.5);
+
+            baseWords.forEach((word, index) => {
+                const card = document.createElement('button');
+                card.className = "bg-indigo-600 text-white font-comfortaa rounded-2xl h-24 flex items-center justify-center font-bold text-xs shadow-md transform transition hover:scale-105 active:scale-95";
+                card.dataset.word = word;
+                card.dataset.index = index;
+                card.innerHTML = `<span class="hidden uppercase tracking-widest">${word}</span><i class="fa-solid fa-star text-2xl text-yellow-300"></i>`;
+                card.onclick = () => flipCard(card);
+                grid.appendChild(card);
+            });
+        }
+
+        function flipCard(card) {
+            if (flippedCards.length >= 2 || card.classList.contains('bg-white')) return;
+
+            // Mostrar el texto de la carta
+            card.className = "bg-white text-indigo-950 font-comfortaa rounded-2xl h-24 flex items-center justify-center font-bold text-xs border-2 border-indigo-400 shadow-sm";
+            card.querySelector('span').classList.remove('hidden');
+            const icon = card.querySelector('i');
+            if (icon) icon.classList.add('hidden');
+
+            speakWord(card.dataset.word);
+            flippedCards.push(card);
+
+            if (flippedCards.length === 2) {
+                setTimeout(checkMemoryMatch, 1000);
+            }
+        }
+
+        function checkMemoryMatch() {
+            const card1 = flippedCards[0];
+            const card2 = flippedCards[1];
+
+            if (card1.dataset.word === card2.dataset.word && card1.dataset.index !== card2.dataset.index) {
+                // Match exitoso
+                card1.className = "bg-emerald-100 text-emerald-800 font-comfortaa rounded-2xl h-24 flex items-center justify-center font-bold text-xs border border-emerald-300 pointer-events-none";
+                card2.className = "bg-emerald-100 text-emerald-800 font-comfortaa rounded-2xl h-24 flex items-center justify-center font-bold text-xs border border-emerald-300 pointer-events-none";
+                matchedCount += 2;
+                addStar();
+
+                if (matchedCount === 8) {
+                    speakWord("¡Muy bien!");
+                    alert("¡Fantástico! Encontraste todas las parejas y fijaste las palabras.");
+                    goBackToDetail();
+                }
+            } else {
+                // Voltear de nuevo
+                card1.className = "bg-indigo-600 text-white font-comfortaa rounded-2xl h-24 flex items-center justify-center font-bold text-xs shadow-md";
+                card1.querySelector('span').classList.add('hidden');
+                card1.querySelector('i').classList.remove('hidden');
+
+                card2.className = "bg-indigo-600 text-white font-comfortaa rounded-2xl h-24 flex items-center justify-center font-bold text-xs shadow-md";
+                card2.querySelector('span').classList.add('hidden');
+                card2.querySelector('i').classList.remove('hidden');
+            }
+            flippedCards = [];
+        }
+
+        // ================= ACTIVIDAD 5: LAS ESCONDIDAS DE LA FE =================
+        let act5Target = '';
+
+        function startActividad5() {
+            document.getElementById('screen-detail').classList.add('hidden');
+            document.getElementById('game-act5').classList.remove('hidden');
+
+            // Elegir palabra buscada
+            act5Target = currentStory.palabras[Math.floor(Math.random() * currentStory.palabras.length)];
+            document.getElementById('act5-target').innerText = act5Target;
+
+            renderEscondidas();
+        }
+
+        function renderEscondidas() {
+            const container = document.getElementById('clouds-container');
+            container.innerHTML = '';
+
+            const distractorWords = ["PAZ", "AMOR", "FE", "LUZ", "VIDA", "CRUZ", "DIOS", "JESÚS", "MARÍA", "CANTAR"];
+            // Tomamos la palabra objetivo y 4 distractores
+            let gameWords = [act5Target];
+            while (gameWords.length < 5) {
+                const randomDist = distractorWords[Math.floor(Math.random() * distractorWords.length)];
+                if (!gameWords.includes(randomDist)) {
+                    gameWords.push(randomDist);
+                }
+            }
+
+            // Mezclamos
+            gameWords.sort(() => Math.random() - 0.5);
+
+            // Generar burbujas / nubes en posiciones aleatorias del contenedor
+            gameWords.forEach((word) => {
+                const cloud = document.createElement('button');
+                cloud.className = "absolute bg-white/95 border border-sky-300 hover:border-indigo-400 text-indigo-900 font-bold px-4 py-3 rounded-full shadow-md text-xs font-comfortaa uppercase tracking-widest transition transform active:scale-90 flex items-center gap-1";
+                
+                // Posición aleatoria dentro de límites razonables
+                const posX = Math.floor(Math.random() * 60) + 10; // % del contenedor
+                const posY = Math.floor(Math.random() * 60) + 15; // % del contenedor
+                cloud.style.left = `${posX}%`;
+                cloud.style.top = `${posY}%`;
+
+                cloud.innerHTML = `<i class="fa-solid fa-cloud text-sky-400"></i> <span>${word}</span>`;
+                cloud.onclick = () => checkEscondidas(word);
+                container.appendChild(cloud);
+            });
+        }
+
+        function checkEscondidas(word) {
+            if (word === act5Target) {
+                addStar();
+                speakWord("¡La encontraste!");
+                alert(`¡Felicidades! Encontraste la palabra correcta: ${act5Target}`);
+                goBackToDetail();
+            } else {
+                speakWord("Esa es " + word + ". Sigue buscando.");
+                alert(`¡No! Encontraste "${word}". Busca la palabra: ${act5Target}`);
+            }
+        }
+
+        // ================= SISTEMA DE REZO: CONTADOR DECENARIO =================
+        let decenarioCount = 0;
+        const aveMariaText = "Dios te salve, María, llena eres de gracia, el Señor es contigo. Bendita tú eres entre todas las mujeres...";
+
+        function startDecenario() {
+            document.getElementById('screen-detail').classList.add('hidden');
+            document.getElementById('screen-decenario').classList.remove('hidden');
+
+            decenarioCount = 0;
+            document.getElementById('avemarias-count').innerText = decenarioCount;
+            document.getElementById('prayer-instruction').innerText = "Presiona la Cruz para iniciar el Misterio";
+            document.getElementById('prayer-text').innerText = "Ofrecemos este Misterio de amor a Dios Padre, Hijo y Espíritu Santo de la mano de María.";
+
+            renderBeads();
+        }
+
+        function renderBeads() {
+            const container = document.getElementById('beads-ring');
+            container.innerHTML = '';
+            
+            // Generar 10 cuentas (Avemarías) colocadas en círculo de 115px de radio
+            const radius = 100;
+            const centerX = 128;
+            const centerY = 128;
+
+            for (let i = 0; i < 10; i++) {
+                // Cálculo de coordenadas polares a cartesianas
+                const angle = (i * 2 * Math.PI / 10) - Math.PI / 2;
+                const x = centerX + radius * Math.cos(angle) - 16;
+                const y = centerY + radius * Math.sin(angle) - 16;
+
+                const bead = document.createElement('button');
+                bead.id = `bead-${i + 1}`;
+                bead.className = "absolute bg-white text-indigo-900 border-2 border-indigo-500 w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-bold shadow hover:bg-indigo-50 transition duration-150";
+                bead.style.left = `${x}px`;
+                bead.style.top = `${y}px`;
+                bead.innerText = i + 1;
+                bead.onclick = () => clickBead(i + 1);
+
+                container.appendChild(bead);
+            }
+        }
+
+        function clickBead(beadId) {
+            if (beadId === 'cruz') {
+                // Inicio del Rosario
+                document.getElementById('prayer-instruction').innerText = "¡Misterio Iniciado!";
+                document.getElementById('prayer-text').innerText = "Reza el Padrenuestro y luego inicia las 10 cuentas del Avemaría.";
+                speakWord("En el nombre del Padre, del Hijo y del Espíritu Santo. Amén.");
+                // Resalta la Cruz
+                document.getElementById('bead-cruz').className = "bg-yellow-500 text-indigo-950 w-12 h-12 rounded-full flex justify-center items-center shadow-lg transform transition scale-110 z-10 border-2 border-indigo-900";
+                return;
+            }
+
+            // Es una cuenta del 1 al 10
+            if (beadId === decenarioCount + 1) {
+                decenarioCount = beadId;
+                document.getElementById('avemarias-count').innerText = decenarioCount;
+
+                // Iluminar la cuenta
+                const currentBead = document.getElementById(`bead-${beadId}`);
+                currentBead.className = "absolute bg-yellow-400 text-indigo-950 border-2 border-indigo-900 w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-bold shadow-md transform scale-110 transition duration-150";
+
+                document.getElementById('prayer-instruction').innerText = `Avemaría nº ${decenarioCount}`;
+                document.getElementById('prayer-text').innerText = aveMariaText;
+
+                // Reproducir oración en audio
+                speakWord("Dios te salve María, llena eres de gracia, el Señor es contigo.");
+                
+                // Añadir estrella de recompensa por oración y fijación
+                addStar();
+
+                if (decenarioCount === 10) {
+                    setTimeout(() => {
+                        speakWord("Misterio terminado. ¡Gloria al Padre, al Hijo y al Espíritu Santo!");
+                        alert("¡Felicidades! Has completado el Misterio del Rosario en familia. Dios bendiga tu hogar.");
+                        goBackToDetail();
+                    }, 2000);
+                }
+            } else {
+                alert(`Por favor, reza en orden. Toca la cuenta número ${decenarioCount + 1}`);
+            }
+        }
+
+        // --- CARGA INICIAL DE LA APP ---
+        window.onload = () => {
+            // Inicializar contador de estrellas guardadas
+            document.getElementById('star-count').innerText = stars;
+            renderLecturas();
+        };
+    </script>
+</body>
+</html>
